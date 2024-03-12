@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+	"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+<title>README.html</title>
+<meta http-equiv="Content-Type" content="application/xhtml+xml;charset=utf-8"/>
+<link rel="stylesheet" type="text/css" media="all" href="https://cdn.jsdelivr.net/npm/github-markdown-css/github-markdown.min.css"  />
+<link rel="stylesheet" type="text/css" media="all" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release/build/styles/github.min.css"  /><meta name='viewport' content='width=device-width, initial-scale=1, shrink-to-fit=no'><style> body { box-sizing: border-box; max-width: 740px; width: 100%; margin: 40px auto; padding: 0 10px; } </style><script id='MathJax-script' async src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js'></script><script src='https://cdn.jsdelivr.net/gh/highlightjs/cdn-release/build/highlight.min.js'></script><script>document.addEventListener('DOMContentLoaded', () => { document.body.classList.add('markdown-body'); document.querySelectorAll('pre[lang] > code').forEach((code) => { code.classList.add(code.parentElement.lang); }); document.querySelectorAll('pre > code').forEach((code) => { hljs.highlightBlock(code); }); });</script>
+</head>
+
+<body>
+
+<h1 id="espnow-example">ESPNOW Example</h1>
+<p>(See the README.md file in the upper level ‘examples’ directory for
+more information about examples.)</p>
+<p>This example shows how to use ESPNOW of wifi. Example does the
+following steps:</p>
+<ul>
+<li>Start WiFi.</li>
+<li>Initialize ESPNOW.</li>
+<li>Register ESPNOW sending or receiving callback function.</li>
+<li>Add ESPNOW peer information.</li>
+<li>Send and receive ESPNOW data.</li>
+</ul>
+<p>This example need at least two ESP devices:</p>
+<ul>
+<li>In order to get the MAC address of the other device, Device1 firstly
+send broadcast ESPNOW data with ‘state’ set as 0.</li>
+<li>When Device2 receiving broadcast ESPNOW data from Device1 with
+‘state’ as 0, adds Device1 into the peer list. Then start sending
+broadcast ESPNOW data with ‘state’ set as 1.</li>
+<li>When Device1 receiving broadcast ESPNOW data with ‘state’ as 1,
+compares the local magic number with that in the data. If the local one
+is bigger than that one, stop sending broadcast ESPNOW data and starts
+sending unicast ESPNOW data to Device2.</li>
+<li>If Device2 receives unicast ESPNOW data, also stop sending broadcast
+ESPNOW data.</li>
+</ul>
+<p>In practice, if the MAC address of the other device is known, it’s
+not required to send/receive broadcast ESPNOW data first, just add the
+device into the peer list and send/receive unicast ESPNOW data.</p>
+<p>There are a lot of “extras” on top of ESPNOW data, such as type,
+state, sequence number, CRC and magic in this example. These “extras”
+are not required to use ESPNOW. They are only used to make this example
+to run correctly. However, it is recommended that users add some
+“extras” to make ESPNOW data more safe and more reliable.</p>
+<h2 id="how-to-use-example">How to use example</h2>
+<h3 id="configure-the-project">Configure the project</h3>
+<pre><code>idf.py menuconfig</code></pre>
+<ul>
+<li>Set WiFi mode (station or SoftAP) under Example Configuration
+Options.</li>
+<li>Set ESPNOW primary master key under Example Configuration Options.
+This parameter must be set to the same value for sending and recving
+devices.</li>
+<li>Set ESPNOW local master key under Example Configuration Options.
+This parameter must be set to the same value for sending and recving
+devices.</li>
+<li>Set Channel under Example Configuration Options. The sending device
+and the recving device must be on the same channel.</li>
+<li>Set Send count and Send delay under Example Configuration
+Options.</li>
+<li>Set Send len under Example Configuration Options.</li>
+<li>Set Enable Long Range Options. When this parameter is enabled, the
+ESP32 device will send data at the PHY rate of 512Kbps or 256Kbps then
+the data can be transmitted over long range between two ESP32
+devices.</li>
+</ul>
+<h3 id="build-and-flash">Build and Flash</h3>
+<p>Build the project and flash it to the board, then run monitor tool to
+view serial output:</p>
+<pre><code>idf.py -p PORT flash monitor</code></pre>
+<p>(To exit the serial monitor, type <code>Ctrl-]</code>.)</p>
+<p>See the Getting Started Guide for full steps to configure and use
+ESP-IDF to build projects.</p>
+<h2 id="example-output">Example Output</h2>
+<p>Here is the example of ESPNOW receiving device console output.</p>
+<pre><code>I (898) phy: phy_version: 3960, 5211945, Jul 18 2018, 10:40:07, 0, 0
+I (898) wifi: mode : sta (30:ae:a4:80:45:68)
+I (898) espnow_example: WiFi started
+I (898) ESPNOW: espnow [version: 1.0] init
+I (5908) espnow_example: Start sending broadcast data
+I (6908) espnow_example: send data to ff:ff:ff:ff:ff:ff
+I (7908) espnow_example: send data to ff:ff:ff:ff:ff:ff
+I (52138) espnow_example: send data to ff:ff:ff:ff:ff:ff
+I (52138) espnow_example: Receive 0th broadcast data from: 30:ae:a4:0c:34:ec, len: 200
+I (53158) espnow_example: send data to ff:ff:ff:ff:ff:ff
+I (53158) espnow_example: Receive 1th broadcast data from: 30:ae:a4:0c:34:ec, len: 200
+I (54168) espnow_example: send data to ff:ff:ff:ff:ff:ff
+I (54168) espnow_example: Receive 2th broadcast data from: 30:ae:a4:0c:34:ec, len: 200
+I (54168) espnow_example: Receive 0th unicast data from: 30:ae:a4:0c:34:ec, len: 200
+I (54678) espnow_example: Receive 1th unicast data from: 30:ae:a4:0c:34:ec, len: 200
+I (55668) espnow_example: Receive 2th unicast data from: 30:ae:a4:0c:34:ec, len: 200</code></pre>
+<p>Here is the example of ESPNOW sending device console output.</p>
+<pre><code>I (915) phy: phy_version: 3960, 5211945, Jul 18 2018, 10:40:07, 0, 0
+I (915) wifi: mode : sta (30:ae:a4:0c:34:ec)
+I (915) espnow_example: WiFi started
+I (915) ESPNOW: espnow [version: 1.0] init
+I (5915) espnow_example: Start sending broadcast data
+I (5915) espnow_example: Receive 41th broadcast data from: 30:ae:a4:80:45:68, len: 200
+I (5915) espnow_example: Receive 42th broadcast data from: 30:ae:a4:80:45:68, len: 200
+I (5925) espnow_example: Receive 44th broadcast data from: 30:ae:a4:80:45:68, len: 200
+I (5935) espnow_example: Receive 45th broadcast data from: 30:ae:a4:80:45:68, len: 200
+I (6965) espnow_example: send data to ff:ff:ff:ff:ff:ff
+I (6965) espnow_example: Receive 46th broadcast data from: 30:ae:a4:80:45:68, len: 200
+I (7975) espnow_example: send data to ff:ff:ff:ff:ff:ff
+I (7975) espnow_example: Receive 47th broadcast data from: 30:ae:a4:80:45:68, len: 200
+I (7975) espnow_example: Start sending unicast data
+I (7975) espnow_example: send data to 30:ae:a4:80:45:68
+I (9015) espnow_example: send data to 30:ae:a4:80:45:68
+I (9015) espnow_example: Receive 48th broadcast data from: 30:ae:a4:80:45:68, len: 200
+I (10015) espnow_example: send data to 30:ae:a4:80:45:68
+I (16075) espnow_example: send data to 30:ae:a4:80:45:68
+I (17075) espnow_example: send data to 30:ae:a4:80:45:68
+I (24125) espnow_example: send data to 30:ae:a4:80:45:68</code></pre>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p>If ESPNOW data can not be received from another device, maybe the two
+devices are not on the same channel or the primary key and local key are
+different.</p>
+<p>In real application, if the receiving device is in station mode only
+and it connects to an AP, modem sleep should be disabled. Otherwise, it
+may fail to revceive ESPNOW data from other devices.</p>
+
+</body>
+</html>
